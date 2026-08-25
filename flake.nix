@@ -118,7 +118,7 @@
 
       nativeBuildInputs = with pkgs;
         []
-        ++ lib.optionals stdenv.isLinux [
+        ++ lib.optionals stdenv.hostPlatform.isLinux [
           mold
         ];
 
@@ -174,7 +174,7 @@
           inherit nativeBuildInputs buildInputs nativeCheckInputs;
 
           # Enable systemd feature on Linux for sd_notify support
-          buildFeatures = pkgs.lib.optionals pkgs.stdenv.isLinux ["systemd"];
+          buildFeatures = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux ["systemd"];
 
           # Disable tests during build - they timeout in Nix sandbox
           doCheck = false;
@@ -185,7 +185,7 @@
           env =
             env
             // {
-              RUSTFLAGS = pkgs.lib.optionalString pkgs.stdenv.isLinux "-C link-arg=-fuse-ld=mold";
+              RUSTFLAGS = pkgs.lib.optionalString pkgs.stdenv.hostPlatform.isLinux "-C link-arg=-fuse-ld=mold";
             };
 
           meta = {
@@ -251,9 +251,9 @@
 
         # Platform-specific linker flags for faster builds
         rustLinkerFlags =
-          if pkgs.stdenv.isLinux
+          if pkgs.stdenv.hostPlatform.isLinux
           then ["-fuse-ld=mold" "-Wl,--compress-debug-sections=zstd"]
-          else if pkgs.stdenv.isDarwin
+          else if pkgs.stdenv.hostPlatform.isDarwin
           then
             # On macOS, use the modern ld_new linker for faster linking
             ["--ld-path=$(unset DEVELOPER_DIR; /usr/bin/xcrun --find ld)" "-ld_new"]
