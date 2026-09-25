@@ -38,10 +38,11 @@ impl Session for MuxAgent {
     }
 
     async fn sign(&mut self, request: SignRequest) -> Result<Signature, AgentError> {
-        let fingerprint = request.pubkey.fingerprint(Default::default());
+        let pubkey = request.credential.key_data();
+        let fingerprint = pubkey.fingerprint(Default::default());
         log::trace!("incoming: sign({})", fingerprint);
 
-        if let Some(agent_sock_path) = self.get_agent_sock_for_pubkey(&request.pubkey).await? {
+        if let Some(agent_sock_path) = self.get_agent_sock_for_pubkey(pubkey).await? {
             log::info!(
                 "Requesting signature with key {} from upstream agent <{}>",
                 fingerprint,
@@ -258,7 +259,7 @@ impl MuxAgent {
             let agent_identities = client.request_identities().await?;
             {
                 for id in &agent_identities {
-                    known_keys.insert(id.pubkey.clone(), sock_path.clone());
+                    known_keys.insert(id.credential.key_data().clone(), sock_path.clone());
                 }
             }
             log::trace!(
