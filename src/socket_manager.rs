@@ -1,3 +1,4 @@
+use std::cmp::Reverse;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::time::SystemTime;
@@ -74,7 +75,7 @@ impl SocketManager {
 
         // Add watched sockets sorted by newest first
         let mut watched: Vec<_> = self.watched_sockets.values().collect();
-        watched.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        watched.sort_by_key(|s| Reverse(s.created_at));
         result.extend(watched.iter().map(|s| s.path.clone()));
 
         // Add configured sockets in order
@@ -90,7 +91,7 @@ impl SocketManager {
 
         // Add watched sockets sorted by newest first
         let mut watched: Vec<_> = self.watched_sockets.values().collect();
-        watched.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+        watched.sort_by_key(|s| Reverse(s.created_at));
 
         for socket in watched {
             result.push(SocketInfo {
