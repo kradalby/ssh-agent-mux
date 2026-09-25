@@ -76,7 +76,8 @@
               self.packages.${pkgs.stdenv.hostPlatform.system}.ssh-agent-mux;
           });
     }
-    // (flake-utils.lib.eachDefaultSystem (system: let
+    # nixpkgs throws on x86_64-darwin since 26.11.
+    // (flake-utils.lib.eachSystem (nixpkgs.lib.remove "x86_64-darwin" flake-utils.lib.defaultSystems) (system: let
       pkgs = import nixpkgs {
         inherit system;
         overlays = [
