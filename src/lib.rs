@@ -256,7 +256,19 @@ impl MuxAgent {
                     continue;
                 }
             };
-            let agent_identities = client.request_identities().await?;
+            // One unreadable upstream (e.g. a certificate ssh-key cannot decode) must not hide
+            // the keys of every other upstream.
+            let agent_identities = match client.request_identities().await {
+                Ok(ids) => ids,
+                Err(e) => {
+                    log::warn!(
+                        "Ignoring upstream agent {}: failed to list identities: {}",
+                        sock_path.display(),
+                        e
+                    );
+                    continue;
+                }
+            };
             {
                 for id in &agent_identities {
                     known_keys.insert(id.credential.key_data().clone(), sock_path.clone());

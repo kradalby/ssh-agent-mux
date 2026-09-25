@@ -85,3 +85,53 @@ fn mux_with_three_agents() -> TestResult {
 
     Ok(())
 }
+
+#[test]
+fn mux_skips_agent_with_undecodable_identity() -> TestResult {
+    // ssh-keygen's default certificate validity ("forever") encodes valid_before as u64::MAX,
+    // which ssh-key cannot decode, so listing that agent's identities fails.
+    let dir = tempfile::tempdir_in(env!("CARGO_TARGET_TMPDIR"))?;
+    let ca = dir.path().join("ca");
+    let user = dir.path().join("user");
+    for key in [&ca, &user] {
+        duct::cmd!("ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key).run()?;
+    }
+    duct::cmd!(
+        "ssh-keygen",
+        "-q",
+        "-s",
+        &ca,
+        "-I",
+        "test",
+        "-n",
+        "test",
+        user.with_extension("pub")
+    )
+    .run()?;
+
+    let agent_cert = SshAgentInstance::new_openssh()?;
+    // From a file, ssh-add also loads the matching user-cert.pub.
+    duct::cmd!("ssh-add", "-q", &user)
+        .env("SSH_AUTH_SOCK", &agent_cert.sock_path)
+        .run()?;
+    let agent_plain = SshAgentInstance::new_openssh()?;
+    agent_plain.add(keys::TEST_KEY_ED25519)?;
+
+    let mux_agent = SshAgentInstance::new_mux(
+        &format!(
+            r##"agent_sock_paths = ["{}", "{}"]"##,
+            agent_cert.sock_path.display(),
+            agent_plain.sock_path.display()
+        ),
+        None::<OsString>,
+    )?;
+
+    let keys_in_agent = mux_agent.list()?;
+    assert!(
+        keys_in_agent
+            .iter()
+            .any(|v| v == keys::TEST_KEY_ED25519_PUB)
+    );
+
+    Ok(())
+}
