@@ -184,8 +184,8 @@ async fn run_daemon(
     // - If systemd watchdog is enabled, use half the watchdog timeout
     // - Otherwise use the configured interval (if any)
     // This ensures watchdog pings happen after real health checks
-    let health_interval = if let Some(watchdog_usec) = systemd::watchdog_enabled() {
-        let watchdog_interval = Duration::from_micros(watchdog_usec / 2);
+    let health_interval = if let Some(watchdog) = systemd::watchdog_enabled() {
+        let watchdog_interval = watchdog / 2;
         log::info!("systemd watchdog enabled, health check interval: {watchdog_interval:?}");
         Some(watchdog_interval)
     } else if config.health_check_interval > 0 {
