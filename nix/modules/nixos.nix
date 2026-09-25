@@ -89,7 +89,7 @@ in {
     agentSockets = mkOption {
       type = types.listOf types.str;
       default = [];
-      description = lib.mdDoc ''
+      description = ''
         List of agent socket paths to multiplex (order matters).
 
         The order of agent sockets affects the order in which public keys
@@ -106,7 +106,7 @@ in {
     listenPath = mkOption {
       type = types.str;
       default = "~/.ssh/ssh-agent-mux.sock";
-      description = lib.mdDoc ''
+      description = ''
         Path where ssh-agent-mux will create its multiplexed socket.
 
         Set `SSH_AUTH_SOCK` to this path (the module also exposes the resolved
@@ -117,7 +117,7 @@ in {
     controlSocketPath = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = lib.mdDoc ''
+      description = ''
         Path for the control socket used by CLI commands.
 
         If not set, defaults to the listen path with `.ctl` extension
@@ -128,7 +128,7 @@ in {
     watchForSSHForward = mkOption {
       type = types.bool;
       default = false;
-      description = lib.mdDoc ''
+      description = ''
         Enable automatic detection of SSH forwarded agents.
 
         When enabled, ssh-agent-mux will watch for SSH agent sockets
@@ -140,7 +140,7 @@ in {
     healthCheckInterval = mkOption {
       type = types.ints.unsigned;
       default = 60;
-      description = lib.mdDoc ''
+      description = ''
         Interval in seconds between health checks of upstream agent sockets.
 
         Set to 0 to disable periodic health checks.
@@ -150,7 +150,7 @@ in {
     logLevel = mkOption {
       type = types.enum ["error" "warn" "info" "debug"];
       default = "info";
-      description = lib.mdDoc ''
+      description = ''
         Log level for ssh-agent-mux.
 
         Valid values: error, warn, info, debug
@@ -161,7 +161,7 @@ in {
       type = types.package;
       default = defaultPackage;
       defaultText = literalExpression "pkgs.ssh-agent-mux";
-      description = lib.mdDoc ''
+      description = ''
         The ssh-agent-mux package to use.
       '';
     };
@@ -170,7 +170,7 @@ in {
       type = types.str;
       readOnly = true;
       default = toShellPath cfg.listenPath;
-      description = lib.mdDoc ''
+      description = ''
         Resolved socket path that can be assigned to `SSH_AUTH_SOCK`.
 
         `~` is automatically expanded into ``$HOME`` for convenience.
@@ -185,7 +185,7 @@ in {
         then cfg.controlSocketPath
         else deriveControlPath cfg.listenPath
       );
-      description = lib.mdDoc ''
+      description = ''
         Resolved control socket path for CLI commands.
 
         `~` is automatically expanded into ``$HOME`` for convenience.
@@ -195,7 +195,7 @@ in {
     watchdogSec = mkOption {
       type = types.ints.unsigned;
       default = 60;
-      description = lib.mdDoc ''
+      description = ''
         Watchdog interval in seconds for systemd health monitoring.
 
         The daemon pings at half this interval after completing health checks.
